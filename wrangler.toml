@@ -8,7 +8,7 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "athar-db"
-database_id = "REPLACE_ME_WITH_YOUR_D1_DATABASE_ID"
+database_id = "774bea00-7ecb-4d50-ae40-37110cd18a14"
 migrations_dir = "migrations"
 
 # تخزين R2 (الصور التي يرفعها المدير)
