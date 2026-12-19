@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أثر وحضارة – موسوعة التاريخ العربي والإسلامي</title>
+<meta name="description" content="موسوعة رقمية عربية: حضارات ومواقع أثرية وشخصيات وأسرار تاريخ ومخطوطات وخرائط، بمراجع موثقة ودرجات يقين.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark">۞</span>
+    <span><strong>أثر وحضارة</strong><small>ATHAR &amp; CIVILIZATIONS</small></span>
+  </a>
+  <nav class="mainnav" id="mainnav">
+    <a href="#/">الرئيسية</a>
+    <a href="#/type/civilization">الحضارات</a>
+    <a href="#/type/site">المواقع</a>
+    <a href="#/type/figure">الشخصيات</a>
+    <a href="#/type/secret">أسرار التاريخ</a>
+    <a href="#/type/manuscript">المخطوطات</a>
+    <a href="#/type/map">الخرائط</a>
+    <a href="#/map">الخريطة</a>
+    <a href="#/timeline">الخط الزمني</a>
+    <a href="#/quiz">اختبار</a>
+    <a href="#/glossary">المصطلحات</a>
+    <a href="#/kids">للصغار</a>
+    <a href="#/favorites">المفضلة</a>
+  </nav>
+  <div class="top-actions">
+    <button id="themeBtn" class="icon-btn" title="الوضع الليلي/النهاري" aria-label="تبديل المظهر">☾</button>
+    <a class="icon-btn" href="admin.html" title="لوحة الإدارة" aria-label="لوحة الإدارة">⚙</a>
+    <button id="menuBtn" class="icon-btn menu-btn" aria-label="القائمة">☰</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>أثر وحضارة</h1>
+  <p class="hero-sub">موسوعة التاريخ العربي والإسلامي — حضارات وآثار وشخصيات وأسرار ومخطوطات، بمراجع موثقة وتمييز واضح بين الحقيقة والفرضية والأسطورة.</p>
+  <form id="searchForm" class="searchbox">
+    <input id="searchInput" type="search" placeholder="ابحث عن حضارة، موقع، عالم، مخطوطة…" autocomplete="off">
+    <button type="submit">بحث</button>
+  </form>
+  <div id="statsBar" class="stats-bar">جارٍ تحميل الموسوعة…</div>
+</section>
+
+<main id="app" class="app"><p class="loading">جارٍ التحميل…</p></main>
+
+<footer class="footer">
+  <p><strong>أثر وحضارة</strong> — موسوعة التاريخ العربي والإسلامي. الأرقام بالأرقام الغربية (1، 2، 3)، وكل مقال بمراجع مباشرة ودرجة يقين وتاريخ تحديث.</p>
+  <p class="muted">الصور ذات المصدر الموثق من ويكيميديا كومنز مع ذكر مصدرها ورخصتها في صفحة كل مقال. المواضيع بلا صورة موثقة تظهر ببطاقة زخرفية حتى لا نضع صورة مضللة.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

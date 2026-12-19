@@ -1,0 +1,21 @@
+# أثر وحضارة — إعدادات Cloudflare Pages
+# ⚠️ بدّل القيم المعلّمة بـ REPLACE_ME بعد إنشاء قاعدة البيانات والتخزين (انظر README.md)
+name = "athar-civilizations"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "public"
+
+# قاعدة بيانات D1 (المقالات والتعليقات)
+[[d1_databases]]
+binding = "DB"
+database_name = "athar-db"
+database_id = "REPLACE_ME_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# تخزين R2 (الصور التي يرفعها المدير)
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "athar-media"
+
+# الأسرار لا تُكتب هنا أبداً. ضعها بأوامر:
+#   npx wrangler pages secret put ADMIN_PASSWORD
+#   npx wrangler pages secret put SESSION_SECRET

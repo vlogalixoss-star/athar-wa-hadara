@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة إدارة — أثر وحضارة</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.admin-wrap{max-width:1100px;margin:auto;padding:1rem}
+.admin-grid{display:grid;grid-template-columns:340px 1fr;gap:1rem;align-items:start}
+@media(max-width:820px){.admin-grid{grid-template-columns:1fr}}
+.entry-row{display:flex;justify-content:space-between;gap:.5rem;padding:.5rem .7rem;border:1px solid var(--border);
+  border-radius:.6rem;margin:.4rem 0;background:var(--surface);cursor:pointer}
+.entry-row:hover{border-color:var(--gold)}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+textarea{min-height:90px} #f_body{min-height:180px} #f_sources{min-height:120px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">۞</span>
+    <span><strong>أثر وحضارة</strong><small>لوحة الإدارة</small></span></a>
+  <div class="top-actions" style="margin-inline-start:auto">
+    <a class="btn btn-ghost" href="index.html">الموقع</a>
+    <button class="btn btn-ghost" id="logoutBtn" hidden>تسجيل الخروج</button>
+  </div>
+</header>
+
+<main class="admin-wrap">
+  <section id="loginBox" class="panel-box">
+    <h2>تسجيل دخول المدير</h2>
+    <p class="muted">كلمة المرور هي التي ضبطتها في سرّ <code>ADMIN_PASSWORD</code> عند النشر على Cloudflare.</p>
+    <form class="stack" id="loginForm">
+      <label>كلمة مرور المدير<input type="password" id="password" required autocomplete="current-password"></label>
+      <button type="submit">تسجيل الدخول</button>
+      <p class="muted" id="loginMsg"></p>
+    </form>
+  </section>
+
+  <section id="adminBox" hidden>
+    <div id="statsBox" class="stats-bar"></div>
+    <div class="toolbar">
+      <button id="newBtn">+ مقال جديد</button>
+      <a class="btn btn-ghost" href="/api/admin/export">⬇ تنزيل نسخة JSON</a>
+      <label class="btn btn-ghost" style="cursor:pointer">⬆ استيراد JSON
+        <input type="file" id="importFile" accept=".json,application/json" hidden></label>
+      <label class="btn btn-ghost" style="cursor:pointer">🖼 رفع صورة إلى R2
+        <input type="file" id="mediaFile" accept="image/*" hidden></label>
+    </div>
+    <p class="muted" id="adminMsg"></p>
+
+    <div class="admin-grid">
+      <div>
+        <input id="adminSearch" type="search" placeholder="ابحث في المقالات…">
+        <div id="entryList"></div>
+        <h3 class="section-title">التعليقات</h3>
+        <div id="commentList"></div>
+        <h3 class="section-title">الصور المرفوعة (R2)</h3>
+        <div id="mediaList" class="muted">—</div>
+      </div>
+
+      <form id="entryForm" class="stack panel-box" style="max-width:none">
+        <h3 id="formTitle">اختر مقالاً أو أنشئ جديداً</h3>
+        <div class="form-grid">
+          <label>العنوان<input id="f_title" required></label>
+          <label>المعرّف slug (إنجليزي)<input id="f_slug" required dir="ltr"></label>
+          <label>القسم<select id="f_type">
+            <option value="civilization">حضارة</option><option value="site">موقع أثري</option>
+            <option value="figure">شخصية</option><option value="secret">سرّ تاريخ</option>
+            <option value="manuscript">مخطوطة</option><option value="map">خريطة</option></select></label>
+          <label>الحالة<select id="f_status">
+            <option value="published">منشور</option><option value="draft">مسودة</option>
+            <option value="review">قيد المراجعة</option></select></label>
+          <label>العنوان الفرعي<input id="f_subtitle"></label>
+          <label>المنطقة<input id="f_region"></label>
+          <label>الفترة<input id="f_period"></label>
+          <label>العصر<input id="f_era"></label>
+          <label>درجة اليقين<select id="f_certainty">
+            <option>مؤكد</option><option>مرجّح</option><option>محل خلاف</option><option>أسطورة ورواية</option></select></label>
+          <label>الوسوم<input id="f_tags"></label>
+          <label>خط العرض lat<input id="f_lat" type="number" step="any" dir="ltr"></label>
+          <label>خط الطول lng<input id="f_lng" type="number" step="any" dir="ltr"></label>
+        </div>
+        <label>رابط الصورة image_url<input id="f_image_url" dir="ltr" placeholder="https://… أو /media/uploads/…"></label>
+        <label>الملخص<textarea id="f_summary"></textarea></label>
+        <label>النص الكامل<textarea id="f_body"></textarea></label>
+        <label>النقاط البارزة (افصل بينها بـ ؛)<textarea id="f_highlights"></textarea></label>
+        <label>المراجع (كل مرجع في سطر: الوصف | الرابط)<textarea id="f_sources"></textarea></label>
+        <label style="display:flex;gap:.5rem;align-items:center">
+          <input type="checkbox" id="f_featured" style="width:auto"> مقال مميز في الرئيسية</label>
+        <div class="toolbar">
+          <button type="submit">حفظ المقال</button>
+          <button type="button" class="btn-ghost btn" id="deleteBtn" hidden>حذف المقال</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="js/admin.js"></script>
+</body>
+</html>
