@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # أثر وحضارة — نشر كامل على Cloudflare بأمر واحد
 # الاستعمال:  bash deploy.sh
-# ينشئ D1 وR2، يزرع المقالات الـ168، يضبط الأسرار، وينشر الموقع.
+# ينشئ D1، يزرع المقالات الـ168، يضبط الأسرار، وينشر الموقع.
+# مجاني 100%: Pages + D1 فقط، بلا بطاقة بنكية وبلا أي خدمة مدفوعة.
 # آمن لإعادة التشغيل: يعيد استعمال ما أُنشئ من قبل بدل تكراره.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PROJECT="athar-civilizations"
+PROJECT="athar-wa-hadara"
 DB_NAME="athar-db"
-BUCKET="athar-media"
 
 say() { printf '\n==> %s\n' "$*"; }
 fail() { printf '\nخطأ: %s\n' "$*" >&2; exit 1; }
@@ -60,14 +60,6 @@ node -e '
   t = t.replace(/database_id\s*=\s*"[^"]*"/, `database_id = "${id}"`);
   fs.writeFileSync("wrangler.toml", t);
 ' "$DB_ID"
-
-# --- تخزين الصور R2 ---------------------------------------------------------
-say "تخزين الصور R2 ($BUCKET)…"
-if ! $WRANGLER r2 bucket list 2>/dev/null | grep -q "$BUCKET"; then
-  if ! $WRANGLER r2 bucket create "$BUCKET"; then
-    fail "تعذّر إنشاء R2. فعّل R2 أول مرة من لوحة Cloudflare (قسم R2 — مجاني ضمن الحدود، وقد يطلب وسيلة دفع للتحقق فقط)، ثم أعد تشغيل هذا السكربت."
-  fi
-fi
 
 # --- زرع المقالات -----------------------------------------------------------
 say "إنشاء الجداول وزرع المقالات الـ168…"

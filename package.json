@@ -1,1 +1,18 @@
-{"description":"أثر وحضارة – موسوعة التاريخ العربي والإسلامي (نسخة Cloudflare المجانية)","devDependencies":{"wrangler":"^3.90.0"},"name":"athar-civilizations","private":true,"scripts":{"db:create":"wrangler d1 create athar-db","db:migrate":"wrangler d1 migrations apply athar-db --remote","db:migrate:local":"wrangler d1 migrations apply athar-db --local","deploy":"wrangler pages deploy public","dev":"wrangler pages dev public","r2:create":"wrangler r2 bucket create athar-media","secret:password":"wrangler pages secret put ADMIN_PASSWORD","secret:session":"wrangler pages secret put SESSION_SECRET"},"version":"1.0.0"}
+{
+  "description": "أثر وحضارة – موسوعة التاريخ العربي والإسلامي (نسخة Cloudflare المجانية)",
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  },
+  "name": "athar-civilizations",
+  "private": true,
+  "scripts": {
+    "db:create": "wrangler d1 create athar-db",
+    "db:migrate": "wrangler d1 migrations apply athar-db --remote",
+    "db:migrate:local": "wrangler d1 migrations apply athar-db --local",
+    "deploy": "wrangler pages deploy public",
+    "dev": "wrangler pages dev public",
+    "secret:password": "wrangler pages secret put ADMIN_PASSWORD",
+    "secret:session": "wrangler pages secret put SESSION_SECRET"
+  },
+  "version": "1.0.0"
+}

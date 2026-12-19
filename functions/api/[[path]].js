@@ -1,4 +1,5 @@
-// أثر وحضارة — API على Cloudflare Pages Functions + D1 + R2
+// أثر وحضارة — API على Cloudflare Pages Functions + D1 فقط (مجاني 100%، بلا بطاقة بنكية)
+// الصور ملفات ثابتة داخل public/images/ وتُقدَّم مباشرة من Pages.
 // كل مسارات /api/admin/* محمية في الخادم بكلمة مرور من متغير سري ADMIN_PASSWORD
 // وجلسة موقعة بـ SESSION_SECRET. لا توجد أي كلمة مرور في الكود.
 
@@ -226,22 +227,6 @@ export async function onRequest(context) {
         return json({ ok: true, imported: n });
       }
 
-      if (parts[1] === "media" && method === "GET") {
-        if (!env.MEDIA) return json({ error: "تخزين R2 (MEDIA) غير مربوط" }, 500);
-        const list = await env.MEDIA.list({ limit: 200 });
-        return json({ media: list.objects.map((o) => ({ key: o.key, size: o.size, url: "/media/" + o.key })) });
-      }
-      if (parts[1] === "media" && method === "POST") {
-        if (!env.MEDIA) return json({ error: "تخزين R2 (MEDIA) غير مربوط" }, 500);
-        const form = await request.formData().catch(() => null);
-        const file = form && form.get("file");
-        if (!file || typeof file === "string") return json({ error: "لم يصل أي ملف" }, 400);
-        if (file.size > 8 * 1024 * 1024) return json({ error: "الملف أكبر من 8MB" }, 400);
-        const safe = (file.name || "image").replace(/[^\w.\-]+/g, "-");
-        const key = `uploads/${Date.now()}-${safe}`;
-        await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type || "application/octet-stream" } });
-        return json({ ok: true, key, url: "/media/" + key }, 201);
-      }
     }
 
     return json({ error: "المسار غير موجود: /api/" + parts.join("/") }, 404);

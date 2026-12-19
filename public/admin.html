@@ -48,8 +48,6 @@ textarea{min-height:90px} #f_body{min-height:180px} #f_sources{min-height:120px}
       <a class="btn btn-ghost" href="/api/admin/export">⬇ تنزيل نسخة JSON</a>
       <label class="btn btn-ghost" style="cursor:pointer">⬆ استيراد JSON
         <input type="file" id="importFile" accept=".json,application/json" hidden></label>
-      <label class="btn btn-ghost" style="cursor:pointer">🖼 رفع صورة إلى R2
-        <input type="file" id="mediaFile" accept="image/*" hidden></label>
     </div>
     <p class="muted" id="adminMsg"></p>
 
@@ -59,8 +57,10 @@ textarea{min-height:90px} #f_body{min-height:180px} #f_sources{min-height:120px}
         <div id="entryList"></div>
         <h3 class="section-title">التعليقات</h3>
         <div id="commentList"></div>
-        <h3 class="section-title">الصور المرفوعة (R2)</h3>
-        <div id="mediaList" class="muted">—</div>
+        <h3 class="section-title">الصور</h3>
+        <p class="muted">الصور ملفات ثابتة داخل مجلد <code dir="ltr">public/images/</code> في المشروع.
+        لإضافة صورة: ضع الملف هناك، أعد النشر، ثم اكتب مساره في حقل image_url
+        (مثل <code dir="ltr">/images/slug.jpg</code>) أو ضع رابط صورة خارجية موثقة المصدر.</p>
       </div>
 
       <form id="entryForm" class="stack panel-box" style="max-width:none">
@@ -85,7 +85,7 @@ textarea{min-height:90px} #f_body{min-height:180px} #f_sources{min-height:120px}
           <label>خط العرض lat<input id="f_lat" type="number" step="any" dir="ltr"></label>
           <label>خط الطول lng<input id="f_lng" type="number" step="any" dir="ltr"></label>
         </div>
-        <label>رابط الصورة image_url<input id="f_image_url" dir="ltr" placeholder="https://… أو /media/uploads/…"></label>
+        <label>رابط الصورة image_url<input id="f_image_url" dir="ltr" placeholder="/images/slug.jpg أو https://…"></label>
         <label>الملخص<textarea id="f_summary"></textarea></label>
         <label>النص الكامل<textarea id="f_body"></textarea></label>
         <label>النقاط البارزة (افصل بينها بـ ؛)<textarea id="f_highlights"></textarea></label>

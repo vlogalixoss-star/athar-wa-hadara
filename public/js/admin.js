@@ -38,9 +38,8 @@ $("#logoutBtn").addEventListener("click", async () => {
 });
 
 async function loadAll() {
-  const [list, stats, comments, media] = await Promise.all([
-    api("/api/admin/entries"), api("/api/admin/stats"),
-    api("/api/admin/comments"), api("/api/admin/media").catch((e) => ({ media: [], error: e.message })),
+  const [list, stats, comments] = await Promise.all([
+    api("/api/admin/entries"), api("/api/admin/stats"), api("/api/admin/comments"),
   ]);
   entries = list.entries;
   $("#statsBox").innerHTML =
@@ -52,14 +51,8 @@ async function loadAll() {
         <span class="muted">على ${esc(c.entry_slug)}</span><p>${esc(c.body)}</p>
         <button class="fav-btn" onclick="window.__delComment(${c.id})">حذف التعليق</button></div>`).join("")
     : `<p class="muted">لا تعليقات.</p>`;
-  $("#mediaList").innerHTML = media.error ? esc(media.error)
-    : media.media.length
-      ? media.media.map((m) => `<div><a href="${esc(m.url)}" target="_blank">${esc(m.key)}</a>
-          <button class="fav-btn" onclick="window.__useMedia('${esc(m.url)}')">استعملها في المقال</button></div>`).join("")
-      : "لا صور مرفوعة بعد.";
 }
 window.__delComment = async (id) => { await api("/api/admin/comments/" + id, { method: "DELETE" }); loadAll(); };
-window.__useMedia = (url) => { $("#f_image_url").value = url; msg("وُضع رابط الصورة في نموذج المقال — احفظ المقال لتثبيتها."); };
 
 function renderList() {
   const q = $("#adminSearch").value.trim();
@@ -132,18 +125,4 @@ $("#importFile").addEventListener("change", async (ev) => {
   } catch (err) { msg("خطأ في الاستيراد: " + err.message); }
   ev.target.value = "";
 });
-$("#mediaFile").addEventListener("change", async (ev) => {
-  const file = ev.target.files[0];
-  if (!file) return;
-  const form = new FormData();
-  form.append("file", file);
-  try {
-    const r = await api("/api/admin/media", { method: "POST", body: form });
-    $("#f_image_url").value = r.url;
-    msg("رُفعت الصورة ✓ رابطها: " + r.url + " (وُضع في نموذج المقال)");
-    await loadAll();
-  } catch (err) { msg("خطأ في الرفع: " + err.message); }
-  ev.target.value = "";
-});
-
 checkLogin();
