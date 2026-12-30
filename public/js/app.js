@@ -1,12 +1,12 @@
 // أثر وحضارة — واجهة الموسوعة (Cloudflare Pages)
 "use strict";
 const TYPES = {
-  civilization: { label: "الحضارات", sym: "۞" },
-  site: { label: "المواقع الأثرية", sym: "⌂" },
-  figure: { label: "الشخصيات والعلماء", sym: "✦" },
-  secret: { label: "أسرار التاريخ", sym: "؟" },
-  manuscript: { label: "المخطوطات والكتب", sym: "✒" },
-  map: { label: "الخرائط التاريخية", sym: "◎" },
+  civilization: { label: "الحضارات", sym: "🏛️" },
+  site: { label: "الآثار والمدن", sym: "🏺" },
+  figure: { label: "العلماء", sym: "✦" },
+  secret: { label: "أسرار التاريخ", sym: "🔑" },
+  manuscript: { label: "المخطوطات والكتب", sym: "📜" },
+  map: { label: "الخرائط التاريخية", sym: "🗺️" },
 };
 const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
@@ -16,10 +16,19 @@ let BOOT = null;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const favs = () => { try { return JSON.parse(localStorage.getItem("athar_favs") || "[]"); } catch { return []; } };
 const isFav = (slug) => favs().includes(slug);
+function updateFavCount() { const el = $("#favCount"); if (el) el.textContent = favs().length; }
+let toastTimer;
+function toast(text) {
+  const el = $("#toast"); if (!el) return;
+  el.textContent = text; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+window.toast = toast;
 function toggleFav(slug) {
   const f = favs(); const i = f.indexOf(slug);
   if (i >= 0) f.splice(i, 1); else f.push(slug);
   localStorage.setItem("athar_favs", JSON.stringify(f));
+  updateFavCount();
   render();
 }
 window.toggleFav = toggleFav;
@@ -47,20 +56,20 @@ function decoHtml(e) {
 }
 window.__deco = `<div class="deco"><div><span class="sym">۞</span></div></div>`;
 
+const CERT_CLASS = { "مؤكد": "cert-sure", "مرجّح": "cert-probable", "محل خلاف": "cert-disputed", "أسطورة ورواية": "cert-legend" };
 function card(e) {
+  const meta = [TYPES[e.type]?.label || e.type, e.region, e.period].filter(Boolean).join(" · ");
+  const saved = isFav(e.slug);
   return `<article class="card">
     <a href="#/entry/${esc(e.slug)}">${imgHtml(e)}</a>
     <div class="card-body">
+      <div class="card-meta">${TYPES[e.type]?.sym || "۞"} ${esc(meta)}</div>
       <h3><a href="#/entry/${esc(e.slug)}">${esc(e.title)}</a></h3>
-      <div class="sub">${esc(e.subtitle)}</div>
       <p>${esc(e.summary)}</p>
-      <div class="meta">
-        <span class="chip">${TYPES[e.type]?.label || e.type}</span>
-        ${e.region ? `<span class="chip">${esc(e.region)}</span>` : ""}
-        ${e.period ? `<span class="chip">${esc(e.period)}</span>` : ""}
-        <span class="chip cert">${esc(e.certainty)}</span>
+      <div class="card-foot">
+        ${e.certainty ? `<span class="cert-badge ${CERT_CLASS[e.certainty] || ""}">${esc(e.certainty)}</span>` : "<span></span>"}
+        <button class="save-btn ${saved ? "on" : ""}" onclick="toggleFav('${esc(e.slug)}')">${saved ? "★ محفوظ" : "☆ حفظ"}</button>
       </div>
-      <button class="fav-btn ${isFav(e.slug) ? "on" : ""}" onclick="toggleFav('${esc(e.slug)}')">${isFav(e.slug) ? "★ في المفضلة" : "☆ أضف للمفضلة"}</button>
     </div></article>`;
 }
 const grid = (list) => list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<p class="muted">لا نتائج.</p>`;
@@ -76,11 +85,13 @@ function viewHome() {
   const fig = dailyPick("figure"), sec = dailyPick("secret");
   const featured = ENTRIES.filter((e) => e.featured).slice(0, 12);
   app.innerHTML = `
+    ${grid(featured.length ? featured : ENTRIES.slice(0, 12))}
+    <h2 class="section-title">مختارات اليوم</h2>
     <div class="daily">
       <div class="panel"><h3>✦ شخصية اليوم</h3>
         ${fig ? `<h2><a href="#/entry/${esc(fig.slug)}">${esc(fig.title)}</a></h2><p>${esc(fig.summary)}</p><p class="muted">${esc(fig.period)} · ${esc(fig.region)}</p>` : ""}
       </div>
-      <div class="panel"><h3>؟ حدث / سرّ اليوم</h3>
+      <div class="panel"><h3>🔑 سرّ اليوم</h3>
         ${sec ? `<h2><a href="#/entry/${esc(sec.slug)}">${esc(sec.title)}</a></h2><p>${esc(sec.summary)}</p><p class="muted">درجة اليقين: ${esc(sec.certainty)}</p>` : ""}
       </div>
     </div>
@@ -88,11 +99,9 @@ function viewHome() {
     <div class="type-tiles">
       ${Object.keys(TYPES).map((t) => `<a class="tile" href="#/type/${t}"><span class="sym">${TYPES[t].sym}</span><b>${BOOT.counts[t] || 0}</b>${TYPES[t].label}</a>`).join("")}
     </div>
-    <h2 class="section-title">مقالات مميزة</h2>
-    ${grid(featured.length ? featured : ENTRIES.slice(0, 12))}
     <h2 class="section-title">استكشف أيضاً</h2>
     <div class="type-tiles">
-      <a class="tile" href="#/map"><span class="sym">◎</span>الخريطة التفاعلية</a>
+      <a class="tile" href="#/map"><span class="sym">🗺️</span>الخريطة التفاعلية</a>
       <a class="tile" href="#/timeline"><span class="sym">↦</span>الخط الزمني</a>
       <a class="tile" href="#/quiz"><span class="sym">✓</span>اختبار المعلومات</a>
       <a class="tile" href="#/kids"><span class="sym">☀</span>ركن الصغار</a>
@@ -348,7 +357,10 @@ async function render() {
   else if (page === "kids") viewKids();
   else if (page === "favorites") viewFavorites();
   else viewHome();
-  $("#mainnav").classList.remove("open");
+  const navKey = page === "type" ? "type/" + arg : (page || "home");
+  document.querySelectorAll(".section-nav a").forEach((a) =>
+    a.classList.toggle("active", a.dataset.nav === navKey || (navKey === "" && a.dataset.nav === "home")));
+  updateFavCount();
 }
 
 $("#searchForm").addEventListener("submit", (ev) => {
@@ -362,13 +374,34 @@ $("#searchInput").addEventListener("input", (ev) => {
   const q = ev.target.value.trim();
   if (q.length >= 2) searchTimer = setTimeout(() => { location.hash = "#/search/" + encodeURIComponent(q); }, 450);
 });
-$("#menuBtn").addEventListener("click", () => $("#mainnav").classList.toggle("open"));
+$("#searchBtn").addEventListener("click", () => {
+  const panel = $("#searchPanel");
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) $("#searchInput").focus();
+});
+$("#shareSiteBtn").addEventListener("click", async () => {
+  const url = location.origin + location.pathname;
+  const shareData = { title: "أثر وحضارة – موسوعة التاريخ العربي والإسلامي", text: "موسوعة عربية موثقة: حضارات وآثار وعلماء وأسرار ومخطوطات وخرائط.", url };
+  if (navigator.share) { try { await navigator.share(shareData); } catch {} }
+  else {
+    try { await navigator.clipboard.writeText(url); toast("نُسخ الرابط ✓"); }
+    catch { toast(url); }
+  }
+});
+function applyThemeLabel() {
+  const light = document.documentElement.dataset.theme === "light";
+  $("#themeIco").textContent = light ? "🌙" : "☀️";
+  $("#themeLabel").textContent = light ? "ليلي" : "نهاري";
+}
 const savedTheme = localStorage.getItem("athar_theme");
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+applyThemeLabel();
 $("#themeBtn").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
   localStorage.setItem("athar_theme", next);
+  applyThemeLabel();
 });
+updateFavCount();
 window.addEventListener("hashchange", render);
 render();

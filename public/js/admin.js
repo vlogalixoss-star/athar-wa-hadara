@@ -7,9 +7,11 @@ let editingSlug = null;
 const FIELDS = ["title","slug","type","status","subtitle","region","period","era","certainty","tags","lat","lng","image_url","summary","body","highlights","sources"];
 
 async function api(path, opts = {}) {
-  const r = await fetch(path, opts);
+  let r;
+  try { r = await fetch(path, opts); }
+  catch { throw new Error("تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى."); }
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || ("خطأ " + r.status));
+  if (!r.ok) { const e = new Error(data.error || ("خطأ " + r.status)); e.code = data.code || ""; e.status = r.status; throw e; }
   return data;
 }
 const msg = (t) => { $("#adminMsg").textContent = t; };
@@ -23,14 +25,27 @@ async function checkLogin() {
     await loadAll();
   } catch { /* ابقَ في شاشة الدخول */ }
 }
+$("#togglePw").addEventListener("click", () => {
+  const inp = $("#password");
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  $("#togglePw").textContent = show ? "🙈 إخفاء" : "👁 إظهار";
+  inp.focus();
+});
 $("#loginForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
+  const msgEl = $("#loginMsg"), btn = $("#loginBtn");
+  msgEl.hidden = true; $("#secretHelp").hidden = true;
+  btn.disabled = true; btn.textContent = "جارٍ تسجيل الدخول…";
   try {
     await api("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ password: $("#password").value }) });
-    $("#loginMsg").textContent = "";
     checkLogin();
-  } catch (err) { $("#loginMsg").textContent = err.message; }
+  } catch (err) {
+    msgEl.textContent = "⚠ " + err.message;
+    msgEl.hidden = false;
+    if (err.code === "secrets_not_configured") $("#secretHelp").hidden = false;
+  } finally { btn.disabled = false; btn.textContent = "تسجيل الدخول"; }
 });
 $("#logoutBtn").addEventListener("click", async () => {
   await api("/api/admin/logout", { method: "POST" }).catch(() => {});

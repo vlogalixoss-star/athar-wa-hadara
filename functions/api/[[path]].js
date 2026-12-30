@@ -141,7 +141,7 @@ export async function onRequest(context) {
     // ---------- إدارة ----------
     if (parts[0] === "admin" && parts[1] === "login" && method === "POST") {
       if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET)
-        return json({ error: "لم تُضبط أسرار ADMIN_PASSWORD وSESSION_SECRET بعد. راجع README." }, 500);
+        return json({ error: "لم تُضبط أسرار الإدارة (ADMIN_PASSWORD وSESSION_SECRET) في Cloudflare بعد. اتبع التعليمات أسفل خانة الدخول.", code: "secrets_not_configured" }, 500);
       const b = await request.json().catch(() => ({}));
       if (!timingSafeEqual(String(b.password || ""), env.ADMIN_PASSWORD))
         return json({ error: "كلمة المرور غير صحيحة" }, 401);

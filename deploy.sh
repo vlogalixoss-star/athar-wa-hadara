@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PROJECT="athar-wa-hadara"
+PROJECT="athar-civilizations"
 DB_NAME="athar-db"
 
 say() { printf '\n==> %s\n' "$*"; }

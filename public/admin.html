@@ -22,11 +22,13 @@ textarea{min-height:90px} #f_body{min-height:180px} #f_sources{min-height:120px}
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="index.html"><span class="brand-mark">۞</span>
-    <span><strong>أثر وحضارة</strong><small>لوحة الإدارة</small></span></a>
-  <div class="top-actions" style="margin-inline-start:auto">
-    <a class="btn btn-ghost" href="index.html">الموقع</a>
-    <button class="btn btn-ghost" id="logoutBtn" hidden>تسجيل الخروج</button>
+  <div class="topbar-row">
+    <a class="brand" href="index.html"><span class="brand-name">أثر<br>وحضارة</span></a>
+    <span class="muted" style="font-weight:700">لوحة الإدارة</span>
+    <div class="top-actions">
+      <a class="pill-btn" href="index.html"><span class="pill-ico">🏠</span><span>الموقع</span></a>
+      <button class="pill-btn pill-gold" id="logoutBtn" type="button" hidden><span class="pill-ico">🚪</span><span>تسجيل الخروج</span></button>
+    </div>
   </div>
 </header>
 
@@ -35,9 +37,23 @@ textarea{min-height:90px} #f_body{min-height:180px} #f_sources{min-height:120px}
     <h2>تسجيل دخول المدير</h2>
     <p class="muted">كلمة المرور هي التي ضبطتها في سرّ <code>ADMIN_PASSWORD</code> عند النشر على Cloudflare.</p>
     <form class="stack" id="loginForm">
-      <label>كلمة مرور المدير<input type="password" id="password" required autocomplete="current-password"></label>
-      <button type="submit">تسجيل الدخول</button>
-      <p class="muted" id="loginMsg"></p>
+      <label>كلمة مرور المدير
+        <span class="pw-row">
+          <input type="password" id="password" required autocomplete="current-password" dir="ltr" placeholder="••••••••">
+          <button type="button" class="btn btn-ghost" id="togglePw" aria-label="إظهار أو إخفاء كلمة المرور">👁 إظهار</button>
+        </span>
+      </label>
+      <p class="login-error" id="loginMsg" role="alert" hidden></p>
+      <button type="submit" id="loginBtn">تسجيل الدخول</button>
+      <div class="login-help" id="secretHelp" hidden>
+        <strong>⚠ لم تُضبط أسرار الإدارة بعد في Cloudflare.</strong><br>
+        افتح لوحة Cloudflare ← <span dir="ltr">Workers &amp; Pages</span> ← مشروع
+        <code dir="ltr">athar-wa-hadara</code> ← <span dir="ltr">Settings</span> ←
+        <span dir="ltr">Variables and Secrets</span>، ثم أضف سرّين في بيئة
+        <span dir="ltr">Production</span>: <code dir="ltr">ADMIN_PASSWORD</code>
+        (كلمة مرور تختارها أنت) و<code dir="ltr">SESSION_SECRET</code>
+        (نص عشوائي طويل)، ثم أعد النشر (<span dir="ltr">Redeploy</span>) وارجع إلى هنا.
+      </div>
     </form>
   </section>
 
